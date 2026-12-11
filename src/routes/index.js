@@ -14,5 +14,5 @@ export { default as purchase } from "./purchase.route.js";
 export { default as orderEntry } from "./orderEntry.route.js";
 export { default as production } from "./production.route.js";
 export { default as fabric } from "./fabric.route.js";
-export { default as processDetails } from "./process.route.js";
+export { default as processDetails } from "./Process.route.js";
 export { default as grn } from "./grn.route.js";

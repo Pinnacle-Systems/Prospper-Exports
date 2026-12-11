@@ -27,6 +27,7 @@ import HomeAttrition from "./Attrition/HomeAttrition.jsx";
 import HomePF from "./PFdata/HomePF.jsx";
 import HomeESI from "./ESIdata/ESI Det.js";
 import HomeSalary from "./salarydata/Homesalary.jsx";
+import BirthdayReport from "./BirthdayReport.jsx";
 import { useGetuserpagesQuery } from "../../redux/service/Rolemaster.js";
 import { getCommonParams } from "../../utils/hleper.js";
 // import CompanywiseEsi from "./DetailedDashboard/companywiseEsi.js";
@@ -138,6 +139,9 @@ const Main_Dashboad = () => {
         </Grid>
         <Grid item xs={12} md={4}>
           <HomeAttrition />
+        </Grid>
+        <Grid item xs={12} md={12}>
+          <BirthdayReport />
         </Grid>
         <Grid item xs={12} md={6}>
           {/* <HomeRegion /> */}

@@ -3222,3 +3222,95 @@ ORDER BY NVL(TRIM(A.STATE), 'NA')
     await connection.close();
   }
 }
+
+function getBirthdayMmDdRange(filterType, fromDate, toDate) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const toMmDd = (d) => `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const now = new Date();
+
+  if (filterType === "week") {
+    const day = now.getDay(); // 0=Sun..6=Sat
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    return { fromMmDd: toMmDd(start), toMmDd: toMmDd(end) };
+  }
+
+  if (filterType === "month") {
+    const mm = pad(now.getMonth() + 1);
+    return { fromMmDd: `${mm}-01`, toMmDd: `${mm}-31` };
+  }
+
+  if (filterType === "custom" && /^\d{4}-\d{2}-\d{2}$/.test(fromDate || "") && /^\d{4}-\d{2}-\d{2}$/.test(toDate || "")) {
+    return { fromMmDd: fromDate.slice(5, 10), toMmDd: toDate.slice(5, 10) };
+  }
+
+  const todayMmDd = toMmDd(now);
+  return { fromMmDd: todayMmDd, toMmDd: todayMmDd };
+}
+
+export async function getBirthdayReport(req, res) {
+  const connection = await getConnection(res);
+  if (!connection) return;
+
+  try {
+    const { filterType = "today", fromDate, toDate, compCode } = req.query;
+    const { fromMmDd, toMmDd } = getBirthdayMmDdRange(filterType, fromDate, toDate);
+
+    const dateCondition =
+      fromMmDd <= toMmDd
+        ? "TO_CHAR(A.DOB, 'MM-DD') BETWEEN :fromMmDd AND :toMmDd"
+        : "(TO_CHAR(A.DOB, 'MM-DD') >= :fromMmDd OR TO_CHAR(A.DOB, 'MM-DD') <= :toMmDd)";
+
+    const binds = { fromMmDd, toMmDd };
+    let compCondition = "";
+    if (compCode && compCode.trim() !== "") {
+      compCondition = "AND A.COMPCODE = :compCode";
+      binds.compCode = compCode.trim();
+    }
+
+    const sql = `
+      SELECT
+        A.IDCARD,
+        A.MIDCARD,
+        A.FNAME,
+        A.GENDER,
+        A.DOB,
+        A.DOJ,
+        A.DEPARTMENT,
+        A.COMPCODE,
+        A.PAYCAT,
+        A.IDACTIVE,
+        A.DOL,
+        FLOOR(MONTHS_BETWEEN(TRUNC(SYSDATE), A.DOB) / 12) AS AGE
+      FROM MISTABLE A
+      WHERE A.DOB IS NOT NULL
+        AND ${dateCondition}
+        ${compCondition}
+      ORDER BY TO_CHAR(A.DOB, 'MM-DD'), A.COMPCODE, A.FNAME
+    `;
+
+    const queryResult = await connection.execute(sql, binds);
+    const resp = queryResult.rows.map((row) => ({
+      idCard: row[0],
+      midCard: row[1],
+      name: row[2],
+      gender: row[3],
+      dob: row[4],
+      doj: row[5],
+      department: row[6],
+      compCode: row[7],
+      payCat: row[8],
+      idActive: row[9],
+      dol: row[10],
+      age: row[11],
+    }));
+
+    return res.status(200).json({ statusCode: 0, data: resp });
+  } catch (err) {
+    console.error("Error fetching birthday report:", err);
+    return res.status(500).json({ error: "Internal Server Error" });
+  } finally {
+    await connection.close();
+  }
+}

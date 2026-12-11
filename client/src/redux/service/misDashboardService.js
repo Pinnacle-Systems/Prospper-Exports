@@ -536,6 +536,19 @@ const MisDashboard = createApi({
       },
       providesTags: ["MisDashboard"],
     }),
+    getBirthdayReport: builder.query({
+      query: ({ params }) => {
+        return {
+          url: MIS_DASHBOARD + "/birthdayReport",
+          method: "GET",
+          headers: {
+            "Content-type": "application/json; charset=UTF-8",
+          },
+          params,
+        };
+      },
+      providesTags: ["MisDashboard"],
+    }),
     // In misDashboardService.js — fix the method
     executeMISHR: builder.mutation({
       query: () => ({
@@ -592,6 +605,7 @@ export const {
   useGetsalarydelQuery,
   useGetMisDashboardNewjoinQuery,
   useGetStateWiseHeadCountQuery,
+  useGetBirthdayReportQuery,
   useExecuteMISHRMutation,
 } = MisDashboard;
 

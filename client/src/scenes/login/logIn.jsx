@@ -4,7 +4,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLoginUserMutation } from '../../redux/service/user';
 import './login.css';
 import company from '../../assets/Screenshot (38).png'
-import logo from '../../assets/anugraha.png'
 
 const LoginForm = ({ setIsLoggedIn }) => {
   const navigate = useNavigate();
@@ -37,7 +36,7 @@ const LoginForm = ({ setIsLoggedIn }) => {
           <img src={company} alt="" className='bg-white shadow-none ' />
         </div>
         <div className='w-[25%]  h-[60%] flex flex-col gap-5  border  rounded items-center justify-center p-4  bg'>
-          <img src={logo} alt="" className=' shadow-none w-[60%] rounded' />
+          <img src="/prospherlogo.jpeg" alt="" className=' shadow-none w-[60%] rounded' />
           <form onSubmit={handleSubmit} className="p-4 w-[80%] flex flex-col justify-center bg">
             <h2 className="font-bold text-center text-lg text-white">Login</h2>
             {error && <p className="text-red-500 text-center">{error}</p>}

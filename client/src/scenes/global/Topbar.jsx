@@ -4,7 +4,6 @@ import { useTheme } from "@mui/material";
 import { MdLogout, MdClose } from "react-icons/md";
 import { ChromePicker } from "react-color";
 import { ColorContext } from "./context/ColorContext";
-import logo from "../../assets/l.png";
 
 const Topbar = ({ onLogout }) => {
   const theme = useTheme();
@@ -35,7 +34,7 @@ const Topbar = ({ onLogout }) => {
   return (
     <div className="flex h-14 ">
       <div className="bg-[#1F2937] w-1/2 flex items-center px-4">
-        <img src={logo} alt="logo" className="w-44 cursor-pointer" />
+        <img src="/prospherlogo.jpeg" alt="logo" className="h-12 w-auto object-contain rounded cursor-pointer" />
       </div>
 
       <div

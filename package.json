@@ -44,8 +44,5 @@
     "util": "^0.12.5",
     "uuid": "^9.0.1"
   },
-  "devDependencies": {
-    "@react-native-community/cli": "^18.0.0"
-  },
   "keywords": []
 }

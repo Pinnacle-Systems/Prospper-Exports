@@ -105,6 +105,10 @@ const StateWiseDetails = ({
                         return age === Number(searchValue);
                     }
 
+                    if (key === "STATE" && searchValue.toUpperCase() === "NA") {
+                        return !rowValue || !rowValue.toString().trim();
+                    }
+
                     return rowValue
                         ?.toString()
                         .toLowerCase()

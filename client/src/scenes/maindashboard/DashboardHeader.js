@@ -80,7 +80,7 @@ const DashboardHeader = ({ usernames, onRefresh, refreshing }) => {
         </Button>
 
         {/* ── Refresh Button ── */}
-        {/* <Button
+        <Button
           variant="contained"
           onClick={onRefresh}
           disabled={refreshing}
@@ -105,7 +105,7 @@ const DashboardHeader = ({ usernames, onRefresh, refreshing }) => {
           }}
         >
           {refreshing ? "Refreshing..." : "Refresh"}
-        </Button> */}
+        </Button>
       </Stack>
       <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
     </Box>

@@ -17,6 +17,7 @@ import { get, getActualVsBudget, getActualVsBudgetValueMonthWise, getBuyerWiseRe
     getnewjoin,
     getStateWiseHeadCount,
     getBirthdayReport,
+    getWorkAnniversaryReport,
     executeMISHRProcedure} from '../services/misDashboard.service.js';
 
 const router = Router();
@@ -104,5 +105,7 @@ router.put('/execute-procedure', executeProcedure)
 router.get('/stateWiseHeadCount', getStateWiseHeadCount)
 
 router.get('/birthdayReport', getBirthdayReport)
+
+router.get('/workAnniversaryReport', getWorkAnniversaryReport)
 
 export default router;

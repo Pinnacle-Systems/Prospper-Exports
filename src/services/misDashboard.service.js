@@ -3249,18 +3249,18 @@ function getBirthdayMmDdRange(filterType, fromDate, toDate) {
   return { fromMmDd: todayMmDd, toMmDd: todayMmDd };
 }
 
-export async function getBirthdayReport(req, res) {
+async function fetchMilestoneReport(req, res, { dateColumn, defaultFilterType = "today", activeOnly = false }) {
   const connection = await getConnection(res);
   if (!connection) return;
 
   try {
-    const { filterType = "today", fromDate, toDate, compCode } = req.query;
+    const { filterType = defaultFilterType, fromDate, toDate, compCode } = req.query;
     const { fromMmDd, toMmDd } = getBirthdayMmDdRange(filterType, fromDate, toDate);
 
     const dateCondition =
       fromMmDd <= toMmDd
-        ? "TO_CHAR(A.DOB, 'MM-DD') BETWEEN :fromMmDd AND :toMmDd"
-        : "(TO_CHAR(A.DOB, 'MM-DD') >= :fromMmDd OR TO_CHAR(A.DOB, 'MM-DD') <= :toMmDd)";
+        ? `TO_CHAR(${dateColumn}, 'MM-DD') BETWEEN :fromMmDd AND :toMmDd`
+        : `(TO_CHAR(${dateColumn}, 'MM-DD') >= :fromMmDd OR TO_CHAR(${dateColumn}, 'MM-DD') <= :toMmDd)`;
 
     const binds = { fromMmDd, toMmDd };
     let compCondition = "";
@@ -3268,6 +3268,7 @@ export async function getBirthdayReport(req, res) {
       compCondition = "AND A.COMPCODE = :compCode";
       binds.compCode = compCode.trim();
     }
+    const activeCondition = activeOnly ? "AND UPPER(A.IDACTIVE) = 'YES'" : "";
 
     const sql = `
       SELECT
@@ -3282,12 +3283,14 @@ export async function getBirthdayReport(req, res) {
         A.PAYCAT,
         A.IDACTIVE,
         A.DOL,
-        FLOOR(MONTHS_BETWEEN(TRUNC(SYSDATE), A.DOB) / 12) AS AGE
+        FLOOR(MONTHS_BETWEEN(TRUNC(SYSDATE), A.DOB) / 12) AS AGE,
+        FLOOR(MONTHS_BETWEEN(TRUNC(SYSDATE), A.DOJ) / 12) AS EXP
       FROM MISTABLE A
-      WHERE A.DOB IS NOT NULL
+      WHERE ${dateColumn} IS NOT NULL
         AND ${dateCondition}
         ${compCondition}
-      ORDER BY TO_CHAR(A.DOB, 'MM-DD'), A.COMPCODE, A.FNAME
+        ${activeCondition}
+      ORDER BY TO_CHAR(${dateColumn}, 'MM-DD'), A.COMPCODE, A.FNAME
     `;
 
     const queryResult = await connection.execute(sql, binds);
@@ -3304,13 +3307,26 @@ export async function getBirthdayReport(req, res) {
       idActive: row[9],
       dol: row[10],
       age: row[11],
+      exp: row[12],
     }));
 
     return res.status(200).json({ statusCode: 0, data: resp });
   } catch (err) {
-    console.error("Error fetching birthday report:", err);
+    console.error("Error fetching milestone report:", err);
     return res.status(500).json({ error: "Internal Server Error" });
   } finally {
     await connection.close();
   }
+}
+
+export async function getBirthdayReport(req, res) {
+  return fetchMilestoneReport(req, res, { dateColumn: "A.DOB", defaultFilterType: "today" });
+}
+
+export async function getWorkAnniversaryReport(req, res) {
+  return fetchMilestoneReport(
+    { ...req, query: { ...req.query, filterType: "today" } },
+    res,
+    { dateColumn: "A.DOJ", defaultFilterType: "today", activeOnly: true }
+  );
 }

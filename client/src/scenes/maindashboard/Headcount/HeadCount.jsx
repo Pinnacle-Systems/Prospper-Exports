@@ -12,17 +12,14 @@ const HeadCount = () => {
   const [detailedpage, setDetailedpage] = useState(false);
   const theme = useTheme();
   const [chartData, setChartData] = useState({ male: [], female: [] });
- 
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-
   const { data: result } = useGetYearlyCompQuery({ params: {} });
   // console.log(result, "result");
-;
-
   const categories = result?.data.map((item) => item.customer);
-  
+
   const totalvalue = result?.data.map((item) => item.total);
   const headcount = totalvalue?.reduce((sum, val) => sum + val, 0);
 
@@ -34,31 +31,31 @@ const HeadCount = () => {
         dataPointSelection: (event, chartContext, config) => {
           const company = categories[config.dataPointIndex];
           // console.log(company,"compamnu");
-          
+
           dispatch(
             push({
               id: `Headcount`,
               name: `Headcount`,
               component: "DetailedHeadcount",
               data: { companyName: company },
-            })
+            }),
           );
         },
       },
     },
 
     tooltip: {
-  y: {
-    formatter: function (value) {
-      return value.toLocaleString();   // format number with commas
-    }
-  },
-  x: {
-    formatter: function (value) {
-      return value; // category (company name)
-    }
-  }
-},
+      y: {
+        formatter: function (value) {
+          return value.toLocaleString(); // format number with commas
+        },
+      },
+      x: {
+        formatter: function (value) {
+          return value; // category (company name)
+        },
+      },
+    },
 
     grid: {
       padding: {
@@ -110,10 +107,10 @@ const HeadCount = () => {
     <>
       <Card
         sx={{
-          
           borderRadius: 3,
           boxShadow: 4,
-                 }}
+          ml: 1,
+        }}
       >
         <CardHeader
           title="Employee Strength as on date"
@@ -154,7 +151,7 @@ const HeadCount = () => {
           }}
         >
           <Typography variant="h6" sx={{ fontWeight: 600 }}>
-            OverAll Head Count : {headcount?.toLocaleString('en-IN')}
+            OverAll Head Count : {headcount?.toLocaleString("en-IN")}
           </Typography>
         </Box>
       </Card>

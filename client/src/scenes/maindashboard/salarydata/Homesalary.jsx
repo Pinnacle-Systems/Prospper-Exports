@@ -187,7 +187,6 @@ const HomeSalary = () => {
         borderRadius: 3,
         boxShadow: 4,
         width: "100%",
-
         ml: 1,
       }}
     >

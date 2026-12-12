@@ -38,12 +38,16 @@ const BirthdayReport = () => {
     return { filterType };
   }, [filterType, fromDate, toDate]);
 
-  const { data: response, isLoading, isFetching, isError } =
-    useGetBirthdayReportQuery({ params: queryParams });
+  const {
+    data: response,
+    isLoading,
+    isFetching,
+    isError,
+  } = useGetBirthdayReportQuery({ params: queryParams });
 
   const allRows = useMemo(
     () => (Array.isArray(response?.data) ? response.data : []),
-    [response]
+    [response],
   );
 
   const counts = useMemo(() => {
@@ -64,8 +68,14 @@ const BirthdayReport = () => {
       if (statusFilter === "Inactive" && isActive) return false;
 
       if (!q) return true;
-      return [row.idCard, row.midCard, row.name, row.department, row.compCode, row.payCat]
-        .some((v) => v && String(v).toLowerCase().includes(q));
+      return [
+        row.idCard,
+        row.midCard,
+        row.name,
+        row.department,
+        row.compCode,
+        row.payCat,
+      ].some((v) => v && String(v).toLowerCase().includes(q));
     });
   }, [allRows, statusFilter, searchText]);
 
@@ -84,7 +94,7 @@ const BirthdayReport = () => {
       sx={{
         borderRadius: 3,
         boxShadow: 4,
-        width: "100%",
+        width: "99%",
         height: 460,
         display: "flex",
         flexDirection: "column",
@@ -106,7 +116,14 @@ const BirthdayReport = () => {
         }}
       />
 
-      <CardContent sx={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+      <CardContent
+        sx={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           {/* Date Range Presets + Custom From/To */}
           <div className="flex flex-wrap items-center gap-2">
@@ -136,7 +153,9 @@ const BirthdayReport = () => {
                 value={fromDate}
                 onChange={(e) => handleFromDateChange(e.target.value)}
                 className={`px-2 py-1 text-xs border rounded-md ${
-                  filterType === "custom" ? "border-blue-600 ring-1 ring-blue-300" : "border-gray-300"
+                  filterType === "custom"
+                    ? "border-blue-600 ring-1 ring-blue-300"
+                    : "border-gray-300"
                 }`}
               />
               <label className="text-gray-600 font-medium ml-1">To:</label>
@@ -145,7 +164,9 @@ const BirthdayReport = () => {
                 value={toDate}
                 onChange={(e) => handleToDateChange(e.target.value)}
                 className={`px-2 py-1 text-xs border rounded-md ${
-                  filterType === "custom" ? "border-blue-600 ring-1 ring-blue-300" : "border-gray-300"
+                  filterType === "custom"
+                    ? "border-blue-600 ring-1 ring-blue-300"
+                    : "border-gray-300"
                 }`}
               />
             </div>
@@ -163,7 +184,7 @@ const BirthdayReport = () => {
                   key={st.key}
                   type="button"
                   onClick={() => setStatusFilter(st.key)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-full transition-all ${
+                  className={`px-3 w-28 py-1 text-xs font-semibold rounded-full transition-all ${
                     statusFilter === st.key
                       ? "bg-emerald-600 text-white shadow-sm"
                       : "text-gray-700 hover:bg-gray-200"
@@ -180,7 +201,7 @@ const BirthdayReport = () => {
                 placeholder="Search name, ID, dept..."
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                className="pl-7 pr-2 py-1 text-xs border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+                className="pl-7 w-60 pr-2 py-1 text-xs border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
               />
               <FaSearch className="absolute left-2 top-2 text-gray-400 text-xs" />
             </div>
@@ -200,20 +221,30 @@ const BirthdayReport = () => {
           </div>
         ) : (
           <div className="w-full h-[320px] overflow-auto border border-gray-200 rounded-lg">
-            <table className="w-full min-w-[900px] bg-white text-xs">
+            <table className="w-full min-w-[900px] table-fixed bg-white text-xs overflow-x-auto">
               <thead className="bg-gray-100 text-gray-800 sticky top-0 z-10">
                 <tr>
-                  <th className="py-2 px-2 border-b text-center">S.No</th>
-                  <th className="py-2 px-2 border-b text-left">ID Card</th>
-                  <th className="py-2 px-2 border-b text-left">Name</th>
-                  <th className="py-2 px-2 border-b text-center">Company</th>
-                  <th className="py-2 px-2 border-b text-left">Department</th>
-                  <th className="py-2 px-2 border-b text-center">Category</th>
-                  <th className="py-2 px-2 border-b text-center">Gender</th>
-                  <th className="py-2 px-2 border-b text-center">DOB</th>
-                  <th className="py-2 px-2 border-b text-center">Age</th>
-                  <th className="py-2 px-2 border-b text-center">DOJ</th>
-                  <th className="py-2 px-2 border-b text-center">Status</th>
+                  <th className="py-2 px-2 w-8 border-b text-center">S.No</th>
+                  <th className="py-2 px-2 w-20 border-b text-center">
+                    ID Card
+                  </th>
+                  <th className="py-2 px-2 w-80 border-b text-center">Name</th>
+                  {/* <th className="py-2 px-2 border-b text-center">Company</th> */}
+                  <th className="py-2 px-2 w-60 border-b text-center">
+                    Department
+                  </th>
+                  <th className="py-2 px-2 w-32 border-b text-center">
+                    Category
+                  </th>
+                  <th className="py-2 px-2 w-16 border-b text-center">
+                    Gender
+                  </th>
+                  <th className="py-2 px-2 w-20 border-b text-center">DOB</th>
+                  <th className="py-2 px-2  w-12 border-b text-center">Age</th>
+                  <th className="py-2 px-2 w-24 border-b text-center">DOJ</th>
+                  <th className="py-2 px-2 w-20 border-b text-center">
+                    Status
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -225,8 +256,11 @@ const BirthdayReport = () => {
                   </tr>
                 ) : (
                   filteredRows.map((row, idx) => {
-                    const isActive = String(row.idActive).toUpperCase() === "YES";
-                    const dobMmDd = row.dob ? moment(row.dob).format("MM-DD") : "";
+                    const isActive =
+                      String(row.idActive).toUpperCase() === "YES";
+                    const dobMmDd = row.dob
+                      ? moment(row.dob).format("MM-DD")
+                      : "";
                     const isTodayBday = dobMmDd === todayMmDd;
 
                     return (
@@ -237,7 +271,9 @@ const BirthdayReport = () => {
                         }`}
                       >
                         <td className="py-1.5 px-2 text-center">{idx + 1}</td>
-                        <td className="py-1.5 px-2 text-left font-medium">{row.idCard}</td>
+                        <td className="py-1.5 px-2 text-left font-medium">
+                          {row.idCard}
+                        </td>
                         <td className="py-1.5 px-2 text-left font-medium">
                           {row.name}
                           {isTodayBday && (
@@ -246,18 +282,24 @@ const BirthdayReport = () => {
                             </span>
                           )}
                         </td>
-                        <td className="py-1.5 px-2 text-center">{row.compCode}</td>
-                        <td className="py-1.5 px-2 text-left">{row.department}</td>
-                        <td className="py-1.5 px-2 text-center">{row.payCat}</td>
-                        <td className="py-1.5 px-2 text-center">{row.gender}</td>
-                        <td className="py-1.5 px-2 text-center">
+                        {/* <td className="py-1.5 px-2 text-center">
+                          {row.compCode}
+                        </td> */}
+                        <td className="py-1.5 px-2 text-left">
+                          {row.department}
+                        </td>
+                        <td className="py-1.5 px-2 text-left">{row.payCat}</td>
+                        <td className="py-1.5 px-2 text-left">{row.gender}</td>
+                        <td className="py-1.5 px-2 text-left">
                           {row.dob ? moment(row.dob).format("DD-MM-YYYY") : "-"}
                         </td>
-                        <td className="py-1.5 px-2 text-center">{row.age ?? "-"}</td>
-                        <td className="py-1.5 px-2 text-center">
+                        <td className="py-1.5 px-2 text-right">
+                          {row.age ?? "-"}
+                        </td>
+                        <td className="py-1.5 px-2 text-left">
                           {row.doj ? moment(row.doj).format("DD-MM-YYYY") : "-"}
                         </td>
-                        <td className="py-1.5 px-2 text-center">
+                        <td className="py-1.5 px-2 text-left">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                               isActive

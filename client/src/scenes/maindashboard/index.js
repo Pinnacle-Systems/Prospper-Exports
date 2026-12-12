@@ -28,6 +28,7 @@ import HomePF from "./PFdata/HomePF.jsx";
 import HomeESI from "./ESIdata/ESI Det.js";
 import HomeSalary from "./salarydata/Homesalary.jsx";
 import BirthdayReport from "./BirthdayReport.jsx";
+import WorkAnniversaryReport from "./WorkAnniversaryReport.jsx";
 import { useGetuserpagesQuery } from "../../redux/service/Rolemaster.js";
 import { getCommonParams } from "../../utils/hleper.js";
 // import CompanywiseEsi from "./DetailedDashboard/companywiseEsi.js";
@@ -65,7 +66,7 @@ const Main_Dashboad = () => {
   };
   return (
     <div className="w-full  mx-auto rounded-md shadow-lg py-1 overflow-y-auto">
-      <Grid container spacing={2}>
+      <Grid container spacing={1}>
         <Grid item xs={12} md={12}>
           <DashboardHeader
             usernames={usernames}
@@ -142,6 +143,9 @@ const Main_Dashboad = () => {
         </Grid>
         <Grid item xs={12} md={12}>
           <BirthdayReport />
+        </Grid>
+        <Grid item xs={12} md={12}>
+          <WorkAnniversaryReport />
         </Grid>
         <Grid item xs={12} md={6}>
           {/* <HomeRegion /> */}

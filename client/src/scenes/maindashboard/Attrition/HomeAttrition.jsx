@@ -14,7 +14,7 @@ import { push } from "../../../redux/features/opentabs";
 const HomeAttrition = () => {
   const dispatch = useDispatch();
 
- const { data: fabPlVsActFull } = useGetYFActVsPlnQuery({
+  const { data: fabPlVsActFull } = useGetYFActVsPlnQuery({
     params: {},
   });
 
@@ -47,8 +47,8 @@ const HomeAttrition = () => {
     },
 
     xAxis: {
-      categories: LastAttrition?.data.map(item => item.company),
-      
+      categories: LastAttrition?.data.map((item) => item.company),
+
       title: { text: "Company", style: { fontSize: "10px" } },
       labels: { style: { fontSize: "10px" } },
     },
@@ -64,7 +64,7 @@ const HomeAttrition = () => {
       style: { fontSize: "10px" },
       formatter: function () {
         return `<b>${this.point.month}</b></br>
-        <b>Attrition:${this.point.y}</b>`
+        <b>Attrition:${this.point.y}</b>`;
       },
     },
 
@@ -88,8 +88,13 @@ const HomeAttrition = () => {
                   id: "Attrition",
                   name: "Attrition",
                   component: "DetailedAttribution",
-                  data: { companyName,Year:this.year,selectedmonth:this.month ,autoFocusBuyer:true},
-                })
+                  data: {
+                    companyName,
+                    Year: this.year,
+                    selectedmonth: this.month,
+                    autoFocusBuyer: true,
+                  },
+                }),
               );
             },
           },
@@ -124,25 +129,26 @@ const HomeAttrition = () => {
       sx={{
         borderRadius: 3,
         boxShadow: 4,
+        mr: 1,
       }}
     >
       <CardHeader
         title="Attrition Breakup"
         titleTypographyProps={{
-            sx: { fontSize: "1rem", fontWeight: 600 },
-          }}
-          // action={
-          //   <IconButton
-          //     size="small"
-          //     aria-label="settings"
-          //     sx={{ color: "text.secondary" }}
-          //   >
-          //     <DotsVertical />
-          //   </IconButton>
-          // }
-          sx={{
-            borderBottom: (theme) => `2px solid ${theme.palette.divider}`,
-          }}
+          sx: { fontSize: "1rem", fontWeight: 600 },
+        }}
+        // action={
+        //   <IconButton
+        //     size="small"
+        //     aria-label="settings"
+        //     sx={{ color: "text.secondary" }}
+        //   >
+        //     <DotsVertical />
+        //   </IconButton>
+        // }
+        sx={{
+          borderBottom: (theme) => `2px solid ${theme.palette.divider}`,
+        }}
       />
 
       <div style={{ height: "320px" }}>

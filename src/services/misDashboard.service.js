@@ -80,14 +80,14 @@ export async function get(req, res) {
       type,
       filterYear,
       filterBuyer,
-      filterMonth
+      filterMonth,
     );
     const totalTurnOver1 = await getEmployees1(
       connection,
       type,
       filterYear,
       filterBuyer,
-      filterMonth
+      filterMonth,
     );
 
     const profit = await getProfit(
@@ -95,14 +95,14 @@ export async function get(req, res) {
       type,
       filterYear,
       filterBuyer,
-      filterMonth
+      filterMonth,
     );
     const profit1 = await getProfit1(
       connection,
       type,
       filterYear,
       filterBuyer,
-      filterMonth
+      filterMonth,
     );
 
     const newCustomers = await getNewCustomers(
@@ -110,14 +110,14 @@ export async function get(req, res) {
       type,
       filterYear,
       filterBuyer,
-      filterMonth
+      filterMonth,
     );
     const topCustomers = await getTopCustomers(
       connection,
       type,
       filterYear,
       filterBuyer,
-      filterMonth
+      filterMonth,
     );
 
     const loss = await getLoss(connection, type, filterYear, filterMonth);
@@ -398,7 +398,7 @@ export async function getSalaryAgewise(req, res) {
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -505,7 +505,7 @@ ORDER BY STDT1, STDT, SLAP, PAYCAT
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -589,7 +589,7 @@ export async function getSalarydet(req, res) {
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -672,7 +672,6 @@ A.STDT1, A.STDT
   }
 }
 
-
 export async function executeMISHRProcedure(req, res) {
   const connection = await getConnection(res);
 
@@ -680,13 +679,16 @@ export async function executeMISHRProcedure(req, res) {
     console.log("Starting MISHR procedure...");
 
     await connection.execute(
-      `BEGIN MISHR('JKC'); END;`,  // dummy value, procedure ignores it internally
+      `BEGIN MISHR('JKC'); END;`, // dummy value, procedure ignores it internally
       {},
-      { autoCommit: true }
+      { autoCommit: true },
     );
 
     console.log("✅ MISHR procedure completed");
-    return res.json({ statusCode: 0, message: "Procedure executed successfully" });
+    return res.json({
+      statusCode: 0,
+      message: "Procedure executed successfully",
+    });
   } catch (err) {
     console.error("Error executing MISHR procedure:", err);
     if (!res.headersSent) {
@@ -822,7 +824,7 @@ ORDER BY A.STDT1, A.STDT
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -894,7 +896,7 @@ export async function getpfdet(req, res) {
     queryResult.metaData.reduce((acc, column, index) => {
       acc[column.name] = row[index];
       return acc;
-    }, {})
+    }, {}),
   );
 
   res.status(200).json({ success: true, data: mappedResult });
@@ -1095,7 +1097,7 @@ export async function getesidet(req, res) {
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res
@@ -1156,7 +1158,7 @@ export async function getattdet(req, res) {
     queryResult.metaData.reduce((acc, column, index) => {
       acc[column.name] = row[index];
       return acc;
-    }, {})
+    }, {}),
   );
 
   res.status(200).json({ success: true, data: result });
@@ -1204,7 +1206,7 @@ export async function getnewjoin(req, res) {
     queryResult.metaData.reduce((acc, column, index) => {
       acc[column.name] = row[index];
       return acc;
-    }, {})
+    }, {}),
   );
 
   res.status(200).json({ success: true, data: result });
@@ -1253,7 +1255,7 @@ export async function getattdetTable(req, res) {
     queryResult.metaData.reduce((acc, column, index) => {
       acc[column.name] = row[index];
       return acc;
-    }, {})
+    }, {}),
   );
 
   res.status(200).json({ success: true, data: result });
@@ -1351,7 +1353,7 @@ export async function getretdetTable(req, res) {
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -1397,7 +1399,7 @@ WHERE ${whereClause}
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -1449,7 +1451,7 @@ ${whereClause}
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -1497,7 +1499,7 @@ WHERE  ${whereClause}
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -1542,7 +1544,7 @@ ORDER BY A.EMPID,YEAR,DAY
     queryResult.metaData.reduce((acc, column, index) => {
       acc[column.name] = row[index];
       return acc;
-    }, {})
+    }, {}),
   );
 
   res.status(200).json({ success: true, data: result });
@@ -1583,7 +1585,7 @@ ORDER BY A.EMPID,YEAR,DAY
     queryResult.metaData.reduce((acc, column, index) => {
       acc[column.name] = row[index];
       return acc;
-    }, {})
+    }, {}),
   );
 
   res.status(200).json({ success: true, data: result });
@@ -1737,7 +1739,7 @@ ORDER BY 1
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -1801,11 +1803,11 @@ export async function getActualVsBudgetValueMonthWise(req, res) {
             and extract(MONTH from BPODATE) = extract(MONTH from ADD_MONTHS(CURRENT_DATE, ${i}))
             ) AS ACTUAL
             FROM DUAL
-        `
+        `,
     );
     const sql = monthArr.join("union");
     let result = await connection.execute(
-      `select * from (${sql}) order by yearOnly,monthOnly`
+      `select * from (${sql}) order by yearOnly,monthOnly`,
     );
     result = result.rows.map((row) => ({
       date: row[0],
@@ -1948,12 +1950,13 @@ export async function getYearlyComp(req, res) {
           FROM MONTHLYPAYFRQ AA
           WHERE AA.PAYPERIOD = '${currentDt}'
         ))
+        AND (A.IDACTIVE = 'YES')
         ${companyFilter}  
       ) A
       GROUP BY A.COMPCODE
       
     `;
-    console.log(sql, "sqlgetYearlyComp")
+    console.log(sql, "sqlgetYearlyComp");
     const result = await connection.execute(sql);
 
     const resp = result.rows.map((po) => ({
@@ -2045,7 +2048,7 @@ ORDER BY COMPCODE
 
     `;
 
-    console.log(sql, "getregionCount")
+    console.log(sql, "getregionCount");
 
     const result = await connection.execute(sql);
 
@@ -2361,7 +2364,7 @@ ORDER BY A.STDT1, A.STDT
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -2488,7 +2491,7 @@ ORDER BY A.STDT1, A.STDT
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     // console.log(result, "resultsalry");
@@ -2630,7 +2633,7 @@ ORDER BY A.STDT1, A.STDT
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -3099,7 +3102,8 @@ AND  A.DOJ <= (
           SELECT MIN(AA.ENDT)
           FROM MONTHLYPAYFRQ AA
           WHERE AA.PAYPERIOD = '${currentDt}'
-))
+        ))
+        AND (A.IDACTIVE = 'YES')
           GROUP BY 
 A.IDCARD,
 A.FNAME,
@@ -3121,7 +3125,7 @@ A.FNAME,
       queryResult.metaData.reduce((acc, column, index) => {
         acc[column.name] = row[index];
         return acc;
-      }, {})
+      }, {}),
     );
 
     res.status(200).json({ success: true, data: result });
@@ -3136,9 +3140,7 @@ A.FNAME,
 }
 
 export async function getStateWiseHeadCount(req, res) {
-
-  console.log(111111, "getStateWiseHeadCount")
-
+  console.log(111111, "getStateWiseHeadCount");
 
   const month = [
     "January",
@@ -3167,7 +3169,7 @@ export async function getStateWiseHeadCount(req, res) {
   try {
     const { filterBuyer } = req.query;
 
-    let whereClause
+    let whereClause;
     if (filterBuyer) {
       whereClause = `${filterBuyer}`;
     }
@@ -3195,12 +3197,13 @@ WHERE A.DOJ <= (
     ))
   AND 1 = 1
   AND A.COMPCODE = '${whereClause}'
+  AND (A.IDACTIVE = 'YES')
 GROUP BY A.COMPCODE,  NVL(TRIM(A.STATE), 'NA')
 ORDER BY NVL(TRIM(A.STATE), 'NA')
 
 `;
 
-    console.log(sql, "getStateWiseHeadCount")
+    console.log(sql, "getStateWiseHeadCount");
 
     const result = await connection.execute(sql);
 
@@ -3209,9 +3212,7 @@ ORDER BY NVL(TRIM(A.STATE), 'NA')
       STATE: po[1],
       MALE: po[2],
       FEMALE: po[3],
-      TOTAL: po[4]
-
-
+      TOTAL: po[4],
     }));
 
     return res.json({ statusCode: 0, data: resp });
@@ -3231,8 +3232,16 @@ function getBirthdayMmDdRange(filterType, fromDate, toDate) {
   if (filterType === "week") {
     const day = now.getDay(); // 0=Sun..6=Sat
     const diffToMon = day === 0 ? -6 : 1 - day;
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
-    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    const start = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + diffToMon,
+    );
+    const end = new Date(
+      start.getFullYear(),
+      start.getMonth(),
+      start.getDate() + 6,
+    );
     return { fromMmDd: toMmDd(start), toMmDd: toMmDd(end) };
   }
 
@@ -3241,7 +3250,11 @@ function getBirthdayMmDdRange(filterType, fromDate, toDate) {
     return { fromMmDd: `${mm}-01`, toMmDd: `${mm}-31` };
   }
 
-  if (filterType === "custom" && /^\d{4}-\d{2}-\d{2}$/.test(fromDate || "") && /^\d{4}-\d{2}-\d{2}$/.test(toDate || "")) {
+  if (
+    filterType === "custom" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(fromDate || "") &&
+    /^\d{4}-\d{2}-\d{2}$/.test(toDate || "")
+  ) {
     return { fromMmDd: fromDate.slice(5, 10), toMmDd: toDate.slice(5, 10) };
   }
 
@@ -3249,13 +3262,26 @@ function getBirthdayMmDdRange(filterType, fromDate, toDate) {
   return { fromMmDd: todayMmDd, toMmDd: todayMmDd };
 }
 
-async function fetchMilestoneReport(req, res, { dateColumn, defaultFilterType = "today", activeOnly = false }) {
+async function fetchMilestoneReport(
+  req,
+  res,
+  { dateColumn, defaultFilterType = "today", activeOnly = false },
+) {
   const connection = await getConnection(res);
   if (!connection) return;
 
   try {
-    const { filterType = defaultFilterType, fromDate, toDate, compCode } = req.query;
-    const { fromMmDd, toMmDd } = getBirthdayMmDdRange(filterType, fromDate, toDate);
+    const {
+      filterType = defaultFilterType,
+      fromDate,
+      toDate,
+      compCode,
+    } = req.query;
+    const { fromMmDd, toMmDd } = getBirthdayMmDdRange(
+      filterType,
+      fromDate,
+      toDate,
+    );
 
     const dateCondition =
       fromMmDd <= toMmDd
@@ -3320,13 +3346,16 @@ async function fetchMilestoneReport(req, res, { dateColumn, defaultFilterType = 
 }
 
 export async function getBirthdayReport(req, res) {
-  return fetchMilestoneReport(req, res, { dateColumn: "A.DOB", defaultFilterType: "today" });
+  return fetchMilestoneReport(req, res, {
+    dateColumn: "A.DOB",
+    defaultFilterType: "today",
+  });
 }
 
 export async function getWorkAnniversaryReport(req, res) {
   return fetchMilestoneReport(
     { ...req, query: { ...req.query, filterType: "today" } },
     res,
-    { dateColumn: "A.DOJ", defaultFilterType: "today", activeOnly: true }
+    { dateColumn: "A.DOJ", defaultFilterType: "today", activeOnly: true },
   );
 }

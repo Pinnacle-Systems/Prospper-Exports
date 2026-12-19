@@ -7,6 +7,7 @@ import mainDashboard from "../scenes/maindashboard/index";
 import NumericCard from "../../src/components/NumericCard";
 import HRDashboard from "../../src/scenes/hrdashboard/index";
 import GarmentDashboard from "../../src/scenes/GarmentsDashboard/index";
+import HostelDashboard from "../../src/scenes/HostelDashboard/index";
 import { list } from "@chakra-ui/system";
 import { FreeLookDyeing, PurchaseDashboard } from "../scenes";
 const tabs = [
@@ -48,6 +49,13 @@ const tabs = [
     component: GarmentDashboard,
     list: true,
     list_name: "Garments Dashboard",
+  },
+  {
+    key: "Hostel Dashboard",
+    name: "Hostel Dashboard",
+    component: HostelDashboard,
+    list: true,
+    list_name: "Hostel Dashboard",
   },
   // {
   //   key: "Purchase Dashboard",

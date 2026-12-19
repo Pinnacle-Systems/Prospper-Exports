@@ -19,6 +19,7 @@ import {
   Menu as MenuIcon,
 } from "@mui/icons-material";
 import OpacityIcon from "@mui/icons-material/Opacity";
+import HotelIcon from "@mui/icons-material/Hotel";
 import GroupIcon from "@mui/icons-material/Group";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { useDispatch, useSelector } from "react-redux";
@@ -379,6 +380,34 @@ const Sidebar = () => {
                 {/* )} */}
               </StyledListItemButton>
             </Tooltip>
+
+            <Tooltip
+              title="Hostel Dashboard"
+              placement="right"
+              disableHoverListener={!isCollapsed}
+            >
+              <StyledListItemButton
+                onClick={() => dispatch(push({ id: 11, name: "Hostel Dashboard" }))}
+              >
+                <StyledListItemIcon>
+                  <HotelIcon
+                    sx={{
+                      color: color ? `${color}` : "#CA8A04",
+                      fontSize: "24px",
+                      background: "white",
+                    }}
+                  />
+                </StyledListItemIcon>
+                <ListItemText
+                  primary="Hostel Dashboard"
+                  primaryTypographyProps={{
+                    fontSize: "0.8rem",
+                    fontWeight: "500",
+                  }}
+                  sx={{ ml: 1 }}
+                />
+              </StyledListItemButton>
+            </Tooltip>
           </>
         )}
 
@@ -465,6 +494,9 @@ const Sidebar = () => {
                 )}
                 {page.link === "Garments Dashboard" && (
                   <DashboardIcon sx={{ color }} />
+                )}
+                {page.link === "Hostel Dashboard" && (
+                  <HotelIcon sx={{ color }} />
                 )}
                 {/* {page.link === "Purchase Dashboard" && <ShoppingCartIcon sx={{ color }} />} */}
               </StyledListItemIcon>

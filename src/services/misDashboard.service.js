@@ -3045,7 +3045,12 @@ export async function getHeadDetail(req, res) {
 
   try {
     let result = [];
-    let { compCode } = req.query;
+    let { compCode } = req.query || {};
+
+    let compFilter = "";
+    if (compCode && compCode.trim() !== "" && compCode !== "undefined") {
+      compFilter = `A.COMPCODE = '${compCode.trim()}' AND`;
+    }
 
     const d = new Date();
     const monthName = month[d.getMonth()];
@@ -3092,8 +3097,8 @@ export async function getHeadDetail(req, res) {
      JOIN HREMPLOYDETAILS BB ON BB.HREMPLOYMASTID = A.HREMPLOYMASTID
  JOIN HREMPLOYMAST DD ON DD.HREMPLOYMASTID = A.HREMPLOYMASTID
 JOIN GTDESIGNATIONMAST CC ON CC.GTDESIGNATIONMASTID = BB.DESIGNATION
-WHERE A.COMPCODE = '${compCode}'
-AND  A.DOJ <= (
+WHERE ${compFilter}
+  A.DOJ <= (
           SELECT MIN(AA.STDT)
           FROM MONTHLYPAYFRQ AA
           WHERE AA.PAYPERIOD = '${currentDt}'
@@ -3167,11 +3172,11 @@ export async function getStateWiseHeadCount(req, res) {
   const connection = await getConnection(res);
 
   try {
-    const { filterBuyer } = req.query;
+    const { filterBuyer } = req.query || {};
 
-    let whereClause;
-    if (filterBuyer) {
-      whereClause = `${filterBuyer}`;
+    let companyFilter = "";
+    if (filterBuyer && filterBuyer.trim() !== "" && filterBuyer !== "undefined") {
+      companyFilter = `AND A.COMPCODE = '${filterBuyer.trim()}'`;
     }
 
     const sql = `
@@ -3196,7 +3201,7 @@ WHERE A.DOJ <= (
         WHERE AA.PAYPERIOD = '${currentDt}'
     ))
   AND 1 = 1
-  AND A.COMPCODE = '${whereClause}'
+  ${companyFilter}
   AND (A.IDACTIVE = 'YES')
 GROUP BY A.COMPCODE,  NVL(TRIM(A.STATE), 'NA')
 ORDER BY NVL(TRIM(A.STATE), 'NA')
@@ -3358,4 +3363,167 @@ export async function getWorkAnniversaryReport(req, res) {
     res,
     { dateColumn: "A.DOJ", defaultFilterType: "today", activeOnly: true },
   );
+}
+
+export async function getEmployeeReferrals(req, res) {
+  const connection = await getConnection(res);
+  try {
+    const sql = `
+      SELECT A.REFEREDBY, COUNT(*) CNT
+      FROM REFBY A
+      GROUP BY A.REFEREDBY
+      ORDER BY 1
+    `;
+    const result = await connection.execute(sql);
+    const resp = result.rows.map((po) => ({
+      referedBy: po[0] || "Unknown",
+      count: Number(po[1]) || 0,
+    }));
+
+    return res.json({ statusCode: 0, data: resp });
+  } catch (err) {
+    console.error("Error retrieving data:", err);
+    return res.status(500).json({ error: "Internal Server Error" });
+  } finally {
+    await connection.close();
+  }
+}
+
+export async function getEmployeeReferralDetails(req, res) {
+  const connection = await getConnection(res);
+  try {
+    const { referedBy } = req.query || {};
+    const binds = {};
+    let whereClause = "";
+
+    if (referedBy && referedBy.trim() !== "" && referedBy !== "ALL") {
+      whereClause = "WHERE A.REFEREDBY = :referedBy";
+      binds.referedBy = referedBy.trim();
+    }
+
+    const sql = `
+      SELECT
+        A.REFEREDBY,
+        A.IDCARD,
+        A.FNAME,
+        A.GENDER,
+        A.DOJ,
+        A.COMPCODE,
+        A.DEPARTMENT,
+        A.STATE,
+        A.PAYCAT,
+        A.BGF,
+        A.CURSAL
+      FROM REFBY A
+      ${whereClause}
+      ORDER BY A.REFEREDBY, A.FNAME
+    `;
+    const queryResult = await connection.execute(sql, binds);
+    const data = queryResult.rows.map((row) =>
+      queryResult.metaData.reduce((acc, column, index) => {
+        acc[column.name] = row[index];
+        return acc;
+      }, {}),
+    );
+
+    return res.status(200).json({ statusCode: 0, data });
+  } catch (err) {
+    console.error("Error retrieving referral details:", err);
+    return res.status(500).json({ error: "Internal Server Error" });
+  } finally {
+    await connection.close();
+  }
+}
+
+export async function getHostelDashboard(req, res) {
+  const connection = await getConnection(res);
+  try {
+    const empSql = `
+      SELECT
+        A.IDCARD,
+        A.FNAME,
+        A.GENDER,
+        A.COMPCODE,
+        A.DEPARTMENT,
+        A.STATE,
+        A.PAYCAT,
+        A.BGF,
+        A.DOJ,
+        AA.HOSTELNAME,
+        AA.BLOCKFLOOR,
+        AA.ROOMNO
+      FROM MISTABLE A
+      LEFT JOIN HOSTELLIVEDATA AA ON A.IDCARD = AA.IDCARDNO
+      WHERE A.IDACTIVE = 'YES'
+        AND A.HOSTEL = 'YES'
+      ORDER BY AA.HOSTELNAME, AA.BLOCKFLOOR, AA.ROOMNO, A.FNAME
+    `;
+
+    const roomSql = `
+      SELECT
+        A.HOSTELNAME,
+        A.BLOCKFLOOR,
+        A.ROOMNO,
+        A.CAPACITY,
+        NVL(B.CNT, 0) AS ALLOCATED,
+        A.CAPACITY - NVL(B.CNT, 0) AS AVAILABLE,
+        CASE
+          WHEN A.CAPACITY > 0 THEN ROUND(NVL(B.CNT, 0) / A.CAPACITY * 100, 2)
+          ELSE 0
+        END AS OCCUPANCY_RATE
+      FROM (
+        SELECT
+          A.HOSTELNAME,
+          B.BLOCKFLOOR,
+          C.ROOMNO,
+          C.ROOMMAX AS CAPACITY
+        FROM HOSNAMEMAST A
+        JOIN HOSNAMEMASTDET B ON A.HOSNAMEMASTID = B.HOSNAMEMASTID
+        JOIN HOSROOMDET C
+          ON A.HOSNAMEMASTID = C.HOSNAMEMASTID
+          AND B.HOSNAMEMASTID = C.HOSNAMEMASTID
+          AND C.HOSNAMEMASTDETID = B.HOSNAMEMASTDETID
+        WHERE A.ACTIVE = 'T'
+      ) A
+      LEFT JOIN (
+        SELECT
+          AA.HOSTELNAME,
+          AA.BLOCKFLOOR,
+          AA.ROOMNO,
+          COUNT(*) AS CNT
+        FROM HOSTELLIVEDATA AA
+        GROUP BY AA.HOSTELNAME, AA.BLOCKFLOOR, AA.ROOMNO
+      ) B
+        ON A.HOSTELNAME = B.HOSTELNAME
+        AND A.BLOCKFLOOR = B.BLOCKFLOOR
+        AND A.ROOMNO = B.ROOMNO
+      ORDER BY A.HOSTELNAME, A.BLOCKFLOOR, A.ROOMNO
+    `;
+
+    const mapRows = (result) =>
+      result.rows.map((row) =>
+        result.metaData.reduce((acc, column, index) => {
+          acc[column.name] = row[index];
+          return acc;
+        }, {}),
+      );
+
+    const [empRes, roomRes] = await Promise.all([
+      connection.execute(empSql),
+      connection.execute(roomSql),
+    ]);
+
+    return res.status(200).json({
+      statusCode: 0,
+      data: {
+        employees: mapRows(empRes),
+        rooms: mapRows(roomRes),
+      },
+    });
+  } catch (err) {
+    console.error("Error retrieving hostel dashboard data:", err);
+    return res.status(500).json({ error: "Internal Server Error" });
+  } finally {
+    await connection.close();
+  }
 }

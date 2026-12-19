@@ -562,6 +562,45 @@ const MisDashboard = createApi({
       },
       providesTags: ["MisDashboard"],
     }),
+    getEmployeeReferrals: builder.query({
+      query: ({ params } = {}) => {
+        return {
+          url: MIS_DASHBOARD + "/employeeReferrals",
+          method: "GET",
+          headers: {
+            "Content-type": "application/json; charset=UTF-8",
+          },
+          params,
+        };
+      },
+      providesTags: ["MisDashboard"],
+    }),
+    getEmployeeReferralDetails: builder.query({
+      query: ({ params } = {}) => {
+        return {
+          url: MIS_DASHBOARD + "/employeeReferralDetails",
+          method: "GET",
+          headers: {
+            "Content-type": "application/json; charset=UTF-8",
+          },
+          params,
+        };
+      },
+      providesTags: ["MisDashboard"],
+    }),
+    getHostelDashboard: builder.query({
+      query: ({ params } = {}) => {
+        return {
+          url: MIS_DASHBOARD + "/hostelDashboard",
+          method: "GET",
+          headers: {
+            "Content-type": "application/json; charset=UTF-8",
+          },
+          params,
+        };
+      },
+      providesTags: ["MisDashboard"],
+    }),
     // In misDashboardService.js — fix the method
     executeMISHR: builder.mutation({
       query: () => ({
@@ -620,6 +659,9 @@ export const {
   useGetStateWiseHeadCountQuery,
   useGetBirthdayReportQuery,
   useGetWorkAnniversaryReportQuery,
+  useGetEmployeeReferralsQuery,
+  useGetEmployeeReferralDetailsQuery,
+  useGetHostelDashboardQuery,
   useExecuteMISHRMutation,
 } = MisDashboard;
 

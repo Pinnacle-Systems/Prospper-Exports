@@ -39,6 +39,7 @@ import FabricHome from "../GarmentsDashboard/Fabric/FabricHome.jsx";
 import ProcessDetailsHome from "../GarmentsDashboard/Processs/ProcessHome.jsx";
 import GoodsReceivedNoteHome from "../GarmentsDashboard/GoodsReceivedNote/GoodsReceivedNoteHome.jsx";
 import WorkOrderEntryIndex from "../GarmentsDashboard/WorkOrderEntry/WorkOrderHome.jsx";
+import HostelDashboard from "../HostelDashboard/index.jsx";
 
 const ActiveTabList = () => {
   const { color } = useContext(ColorContext);
@@ -123,6 +124,7 @@ const ActiveTabList = () => {
       />
     ),
     "Garments Dashboard": <GarmentDashboard />,
+    "Hostel Dashboard": <HostelDashboard />,
     TurnOver: (tabData) => (
       <TurnOverIndex
         companyName={tabData?.companyName}

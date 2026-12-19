@@ -22,6 +22,8 @@ import DashboardHeader from "./DashboardHeader.js";
 // import SalesByCountries from 'src/views/dashboard/SalesByCountries'
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import HeadCount from "./Headcount/HeadCount.jsx";
+import StateWiseEmployee from "./Headcount/StateWiseEmployee.jsx";
+import EmployeeReferrals from "./Headcount/EmployeeReferrals.jsx";
 import HomeAttrition from "./Attrition/HomeAttrition.jsx";
 // import HomeESI from './EmployeeDetail/ESI Det.js'
 import HomePF from "./PFdata/HomePF.jsx";
@@ -140,6 +142,12 @@ const Main_Dashboad = () => {
         </Grid>
         <Grid item xs={12} md={4}>
           <HomeAttrition />
+        </Grid>
+        <Grid item xs={12} md={7}>
+          <StateWiseEmployee />
+        </Grid>
+        <Grid item xs={12} md={5}>
+          <EmployeeReferrals />
         </Grid>
         <Grid item xs={12} md={12}>
           <BirthdayReport />

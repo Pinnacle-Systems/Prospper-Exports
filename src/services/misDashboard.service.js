@@ -3456,7 +3456,7 @@ export async function getHostelDashboard(req, res) {
       LEFT JOIN HOSTELLIVEDATA AA ON A.IDCARD = AA.IDCARDNO
       WHERE A.IDACTIVE = 'YES'
         AND A.HOSTEL = 'YES'
-      ORDER BY AA.HOSTELNAME, AA.BLOCKFLOOR, AA.ROOMNO, A.FNAME
+      ORDER BY A.IDCARD
     `;
 
     const roomSql = `

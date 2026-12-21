@@ -12,6 +12,7 @@ import {
 import { IoMaleFemale } from "react-icons/io5";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
+import { addInsightsRow } from "../../utils/hleper";
 
 const HostelDetailsModal = ({
   closeModal,
@@ -20,6 +21,7 @@ const HostelDetailsModal = ({
   employeesData = [],
   roomsData = [],
   initialFilters = {},
+  parentFilters = {},
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [search, setSearch] = useState({
@@ -157,7 +159,12 @@ const HostelDetailsModal = ({
         if (selectedGender === "Female")
           return String(r.GENDER || "").trim().toUpperCase() === "FEMALE";
         return true;
-      });
+      })
+      .sort((a, b) =>
+        String(a.IDCARD || "").localeCompare(String(b.IDCARD || ""), undefined, {
+          numeric: true,
+        }),
+      );
   }, [
     mode,
     roomsData,
@@ -192,6 +199,20 @@ const HostelDetailsModal = ({
       };
       worksheet.getRow(1).height = 28;
 
+      const roomInsight = [
+        `Hostel : ${search.HOSTELNAME || parentFilters.hostel || "ALL"}`,
+        `Block / Floor : ${search.BLOCKFLOOR || parentFilters.block || "ALL"}`,
+        `Room No : ${search.ROOMNO || parentFilters.room || "ALL"}`,
+        `Status : ${roomStatus}`,
+      ].join("    |    ");
+
+      addInsightsRow({
+        worksheet,
+        startRow: 2,
+        totalColumns: 7,
+        customInsightText: roomInsight,
+      });
+
       worksheet.addRow([
         "Hostel Name",
         "Block / Floor",
@@ -201,7 +222,7 @@ const HostelDetailsModal = ({
         "Available",
         "Occupancy Rate (%)",
       ]);
-      worksheet.getRow(2).eachCell((cell) => {
+      worksheet.getRow(3).eachCell((cell) => {
         cell.font = { bold: true };
         cell.fill = {
           type: "pattern",
@@ -233,7 +254,7 @@ const HostelDetailsModal = ({
       saveAs(new Blob([buffer]), "Hostel Rooms Report.xlsx");
     } else {
       worksheet.addRow([title]);
-      worksheet.mergeCells(1, 1, 1, 9);
+      worksheet.mergeCells(1, 1, 1, 8);
       worksheet.getCell("A1").font = { bold: true, size: 14 };
       worksheet.getCell("A1").alignment = {
         horizontal: "center",
@@ -241,18 +262,34 @@ const HostelDetailsModal = ({
       };
       worksheet.getRow(1).height = 28;
 
+      const empInsight = [
+        `Hostel : ${search.HOSTELNAME || parentFilters.hostel || "ALL"}`,
+        `Block / Floor : ${parentFilters.block || "ALL"}`,
+        `Room No : ${parentFilters.room || "ALL"}`,
+        `Department : ${search.DEPARTMENT || "ALL"}`,
+        `State : ${search.STATE || "ALL"}`,
+        `Status : ${empStatus}`,
+        `Gender : ${selectedGender}`,
+      ].join("    |    ");
+
+      addInsightsRow({
+        worksheet,
+        startRow: 2,
+        totalColumns: 8,
+        customInsightText: empInsight,
+      });
+
       worksheet.addRow([
         "ID Card",
         "Name",
         "Gender",
-        "Company",
         "Department",
         "State",
         "Hostel",
         "Block / Floor",
         "Room No",
       ]);
-      worksheet.getRow(2).eachCell((cell) => {
+      worksheet.getRow(3).eachCell((cell) => {
         cell.font = { bold: true };
         cell.fill = {
           type: "pattern",
@@ -264,7 +301,6 @@ const HostelDetailsModal = ({
         { width: 14 },
         { width: 28 },
         { width: 12 },
-        { width: 14 },
         { width: 26 },
         { width: 18 },
         { width: 22 },
@@ -276,7 +312,6 @@ const HostelDetailsModal = ({
           r.IDCARD,
           r.FNAME,
           r.GENDER,
-          r.COMPCODE,
           r.DEPARTMENT,
           r.STATE || "-",
           r.HOSTELNAME || "-",
@@ -565,7 +600,6 @@ const HostelDetailsModal = ({
                   <th className="p-2 text-left">ID Card</th>
                   <th className="p-2 text-left">Name</th>
                   <th className="p-2 text-left">Gender</th>
-                  <th className="p-2 text-left">Company</th>
                   <th className="p-2 text-left">Department</th>
                   <th className="p-2 text-left">State</th>
                   <th className="p-2 text-left">Hostel</th>
@@ -586,7 +620,6 @@ const HostelDetailsModal = ({
                       {row.FNAME}
                     </td>
                     <td className="p-2 text-slate-600">{row.GENDER}</td>
-                    <td className="p-2 text-slate-600">{row.COMPCODE}</td>
                     <td className="p-2 text-slate-600">{row.DEPARTMENT}</td>
                     <td className="p-2 text-slate-600">{row.STATE || "-"}</td>
                     <td className="p-2 text-slate-600">
@@ -610,7 +643,7 @@ const HostelDetailsModal = ({
                 ))}
                 {currentRecords.length === 0 && (
                   <tr>
-                    <td colSpan={10} className="p-6 text-center text-slate-400">
+                    <td colSpan={9} className="p-6 text-center text-slate-400">
                       No employee records found
                     </td>
                   </tr>

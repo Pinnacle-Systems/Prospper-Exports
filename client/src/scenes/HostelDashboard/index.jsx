@@ -47,6 +47,7 @@ import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import { useGetHostelDashboardQuery } from "../../redux/service/misDashboardService";
 import HostelDetailsModal from "../../components/Headcount/HostelDetailsModal";
+import { addInsightsRow } from "../../utils/hleper";
 
 const headerSelectSx = {
   "& .MuiInputBase-root": {
@@ -259,15 +260,21 @@ const HostelDashboard = () => {
   }, [filteredEmployees]);
 
   const residentList = useMemo(() => {
-    return filteredEmployees.filter((r) => {
-      const isAllocated =
-        r.ROOMNO !== null &&
-        r.ROOMNO !== undefined &&
-        String(r.ROOMNO).trim() !== "";
-      if (residentStatusFilter === "ALLOCATED") return isAllocated;
-      if (residentStatusFilter === "UNALLOCATED") return !isAllocated;
-      return true;
-    });
+    return filteredEmployees
+      .filter((r) => {
+        const isAllocated =
+          r.ROOMNO !== null &&
+          r.ROOMNO !== undefined &&
+          String(r.ROOMNO).trim() !== "";
+        if (residentStatusFilter === "ALLOCATED") return isAllocated;
+        if (residentStatusFilter === "UNALLOCATED") return !isAllocated;
+        return true;
+      })
+      .sort((a, b) =>
+        String(a.IDCARD || "").localeCompare(String(b.IDCARD || ""), undefined, {
+          numeric: true,
+        }),
+      );
   }, [filteredEmployees, residentStatusFilter]);
 
   const baseChartConfig = {
@@ -573,24 +580,37 @@ const HostelDashboard = () => {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Hostel Residents");
     worksheet.addRow(["Hostel Resident Report"]);
-    worksheet.mergeCells(1, 1, 1, 9);
+    worksheet.mergeCells(1, 1, 1, 8);
     const titleCell = worksheet.getCell("A1");
     titleCell.font = { bold: true, size: 14 };
     titleCell.alignment = { horizontal: "center", vertical: "middle" };
     worksheet.getRow(1).height = 28;
 
+    const insightText = [
+      `Hostel : ${selectedHostel}`,
+      `Block / Floor : ${selectedBlock}`,
+      `Room No : ${selectedRoom}`,
+      `Status : ${residentStatusFilter}`,
+    ].join("    |    ");
+
+    addInsightsRow({
+      worksheet,
+      startRow: 2,
+      totalColumns: 8,
+      customInsightText: insightText,
+    });
+
     worksheet.addRow([
       "ID Card",
       "Name",
       "Gender",
-      "Company",
       "Department",
       "State",
       "Hostel",
       "Block / Floor",
       "Room No",
     ]);
-    const headerRow = worksheet.getRow(2);
+    const headerRow = worksheet.getRow(3);
     headerRow.height = 22;
     headerRow.eachCell((cell) => {
       cell.font = { bold: true };
@@ -606,7 +626,6 @@ const HostelDashboard = () => {
       { width: 14 },
       { width: 28 },
       { width: 12 },
-      { width: 14 },
       { width: 26 },
       { width: 18 },
       { width: 22 },
@@ -619,7 +638,6 @@ const HostelDashboard = () => {
         row.IDCARD,
         row.FNAME,
         row.GENDER,
-        row.COMPCODE,
         row.DEPARTMENT,
         row.STATE,
         row.HOSTELNAME || "-",
@@ -1659,9 +1677,6 @@ const HostelDashboard = () => {
                       Gender
                     </th>
                     <th className="p-2 text-left font-semibold uppercase text-[10px]">
-                      Company
-                    </th>
-                    <th className="p-2 text-left font-semibold uppercase text-[10px]">
                       Department
                     </th>
                     <th className="p-2 text-left font-semibold uppercase text-[10px]">
@@ -1692,7 +1707,6 @@ const HostelDashboard = () => {
                         {row.FNAME}
                       </td>
                       <td className="p-2 text-slate-600">{row.GENDER}</td>
-                      <td className="p-2 text-slate-600">{row.COMPCODE}</td>
                       <td className="p-2 text-slate-600">{row.DEPARTMENT}</td>
                       <td className="p-2 text-slate-600">{row.STATE || "-"}</td>
                       <td className="p-2 text-slate-600">
@@ -1717,7 +1731,7 @@ const HostelDashboard = () => {
                   {residentList.length === 0 && (
                     <tr>
                       <td
-                        colSpan={10}
+                        colSpan={9}
                         className="p-4 text-center text-slate-400"
                       >
                         No resident records found
@@ -1741,6 +1755,11 @@ const HostelDashboard = () => {
           employeesData={filteredEmployees}
           roomsData={filteredRooms}
           initialFilters={modalConfig.initialFilters}
+          parentFilters={{
+            hostel: selectedHostel,
+            block: selectedBlock,
+            room: selectedRoom,
+          }}
         />
       )}
     </Box>

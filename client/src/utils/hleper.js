@@ -14,6 +14,7 @@ export const addInsightsRow = ({
   selectedGender = "",
   selectedState = "",
   selectedMonth,
+  customInsightText = "",
 }) => {
   console.log(selectedBuyer, "selectedBuyerll");
 
@@ -22,6 +23,7 @@ export const addInsightsRow = ({
     : selectedBuyer || "";
 
   const insightText =
+    customInsightText ||
     // `${dynamicField} Insights  -  ${buyerText}    |    ` +
     `Comp Code -  ${buyerText}    |    ` +
     `Employee Category :  ${selectedState}    |    ` +

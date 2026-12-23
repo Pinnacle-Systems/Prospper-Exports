@@ -519,7 +519,7 @@ const AttriDetails = ({
               </thead>
               <tbody>
                 {currentRecords.slice(17, 34).map((row, index) => {
-                  const globalIndex = 117 + index; // 17–33
+                  const globalIndex = 17 + index; // 17–33
                   const serialNo =
                     (currentPage - 1) * recordsPerPage + globalIndex + 1;
                   return (
